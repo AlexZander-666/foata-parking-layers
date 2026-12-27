@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1.02in,bottom=1.05in,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{173D51}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Parking functions that commute with Foata's transformation},pdfauthor={Bowen Zuo and Xiaojuan Luo}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Parking functions and Foata's transformation}
+\fancyhead[R]{\small B. Zuo and X. Luo}\fancyfoot[C]{\thepage}
+\newcommand{\spot}{\operatorname{spot}}\newcommand{\std}{\operatorname{std}}
+\newcommand{\one}{\mathbf 1}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parindent}{1.1em}\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} Parking functions that commute\\[3pt] with Foata's transformation\par}
+\vspace{12pt}
+{\large Bowen Zuo \quad and \quad Xiaojuan Luo}\\[4pt]
+East China University of Science and Technology\\[3pt]
+{\small\href{mailto:blackwhitez246@gmail.com}{blackwhitez246@gmail.com}
+\quad \href{mailto:luoxj@ecust.edu.cn}{luoxj@ecust.edu.cn} (corresponding author)}
+\end{center}
+\begin{abstract}
+Which parking functions give the same result whether one parks first or applies Foata's second fundamental transformation first? We classify them by two permutations, the parking outcome and the stable ranks of the preferences. For each prescribed pair, the solutions correspond bijectively to integer sequences in explicit intervals, with a strict rise at each descent of the inverse rank permutation. This gives a greedy emptiness test, generation without repetition, and a count using quadratically many arithmetic operations per pair. The construction also handles repeated preferences and pairs that cannot occur.
+\end{abstract}
+\section{The question}
+Let $n\ge1$ and $[n]=\{1,\ldots,n\}$. Car $i$ arrives in order $i=1,\ldots,n$ and takes the first free space at or to the right of $a_i\in[n]$. A word $a$ is a parking function when every car succeeds. Then $\spot(a)_i$ is the space taken by car $i$. The permutation $\std(a)$ gives the ranks of $(a_i,i)$ in increasing lexicographic order, starting at $1$.
+
+Write $F$ for Foata's second fundamental transformation, with the convention of \cite[Definition 2.5]{S}. It fixes one-letter words. To append $x$ to a nonempty word, first transform the prefix. If its last letter is at most $x$, cut after each letter at most $x$. Otherwise cut after each letter greater than $x$. Move the last letter of each block to its front and append $x$. In particular $F$ rearranges letters.
+
+Celano et al.\ \cite[Problem 6.2]{C} ask how $F$ affects parking outcomes. Their Conjecture 6.3 concerns the identity
+\begin{equation}\label{eq:commute}
+  F(\spot(a))=\spot(F(a))
+\end{equation}
+for unit interval parking functions, where no car travels more than one space. See also the proof for that case in \cite{J}. Sombhatta \cite[Lemmas 5.3--5.4 and Theorem 6.1]{S} proves \eqref{eq:commute} whenever $\spot(a)=\std(a)$, equivalently when each prime block is nondecreasing. His example $1211$ lies outside this class. He asks for a full characterization \cite[p.~2]{S}.
+
+We impose both parking requirements on the \emph{same} preference at each rank. This gives a test for an entire class before a preference word is chosen. We require success of both parking runs throughout.
+\newpage
+\section{A classification by two permutations}
+Fix arbitrary $p,\pi\in S_n$, written as functions on $[n]$. The intended meanings are $p=\spot(a)$ and $\pi=\std(a)$. Neither compatibility nor existence is assumed. Form
+\[
+ q=F(p),\qquad \rho=F(\pi),\qquad c_r=\pi^{-1}(r),\qquad j_r=\rho^{-1}(r).
+\]
+The original car of rank $r$ arrives at time $c_r$. We will see that its preference occurs at time $j_r$ after the transformation.
+
+For a permutation $s$ from arrival times to spaces, set
+\begin{equation}\label{eq:single}
+ \ell_s(k)=1+\max\bigl(\{0\}\cup\{h\in[n]:h<s(k),\ s^{-1}(h)>k\}\bigr),
+ \qquad I_s(k)=[\ell_s(k),s(k)]\cap\mathbb Z .
+\end{equation}
+Define the intersected bounds and the required increments by
+\begin{align}
+ L_r&=\max\{\ell_p(c_r),\ell_q(j_r)\},&
+ U_r&=\min\{p(c_r),q(j_r)\} &&(1\le r\le n),\label{eq:rows}\\
+ d_r&=\one_{\{c_r>c_{r+1}\}} &&&&(1\le r<n).\label{eq:rise}
+\end{align}
+An interval with $L_r>U_r$ is empty. Call the set of solutions of \eqref{eq:commute} with outcome $p$ and ranks $\pi$ the layer $\mathcal L(p,\pi)$.
+\begin{theorem}\label{thm}
+For all $n\ge1$ and all $p,\pi\in S_n$, the map $b\mapsto a$, $a_i=b_{\pi(i)}$, is a bijection from the integer sequences satisfying
+\begin{equation}\label{eq:chain}
+ L_r\le b_r\le U_r\quad(1\le r\le n),\qquad
+ b_{r+1}\ge b_r+d_r\quad(1\le r<n)
+\end{equation}
+onto $\mathcal L(p,\pi)$. Its inverse is $b_r=a_{c_r}$. These layers partition the full solution set after empty layers are discarded.
+\end{theorem}
+The two ingredients below are known. We include proofs to fix the directions of the permutations. In the notation of \cite[Section 4.1, (6)--(7)]{C}, for $n\ge2$ take $\sigma=s^{-1}$, position $i=s(k)$ and displacement limit $n-1$. The left end of the longest suffix of $\sigma_1\cdots\sigma_i$ with entries at most $\sigma_i$ is exactly $\ell_s(k)$. Celano et al.\ trace this specialization to Konheim and Weiss. For $n=1$ the interval is immediate.
+\begin{lemma}\label{single}
+A word $a\in[n]^n$ parks successfully with outcome $s$ if and only if $a_k\in I_s(k)$ for every $k$.
+\end{lemma}
+\begin{proof}
+In a run with outcome $s$, the spaces $h<s(k)$ still free when $k$ arrives are precisely those with $s^{-1}(h)>k$. The preference must exceed every such $h$ and cannot exceed $s(k)$. Conversely suppose the interval tests hold. If the earlier cars have taken their specified spaces then $s(k)$ is free, and every space in $[a_k,s(k))$ has been taken. Thus car $k$ takes $s(k)$. Induction from the empty street proves success.
+\end{proof}
+\newpage
+\begin{lemma}[Label transport, cf.\ {\cite[Lemma 4.4]{S}}]\label{labels}
+If $\std(a)=\pi$, then the letter at position $j_r$ of $F(a)$ comes from car $c_r$. In particular
+\begin{equation}\label{eq:transport}
+ F(a)_{j_r}=a_{c_r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Carry the original indices as labels in the runs on $a$ and $\pi$. For every $i<k$ the stability of the ranking gives
+\[
+ a_i\le a_k\quad\Longleftrightarrow\quad\pi(i)<\pi(k).
+\]
+The two runs start with the same label. If they have identical label orders before appending position $k$, every comparison is between a label $i<k$ and $k$, regardless of where $i$ now occurs. The last letter selects the same branch and every cut is identical. Both runs rotate and append the same labels. Induction gives the same final order. Position $j$ in the transformed rank word contains $\rho(j)$, whose label is $\pi^{-1}(\rho(j))$. Taking $j=j_r$ proves the assertion.
+\end{proof}
+As in \cite[Corollary 4.5]{S} and \cite[Lemma 4.14]{C}, equal letters retain their order. Within a rotated block the last letter passes only letters on the opposite side of the cut test. The appended letter follows all previous occurrences. Stability therefore also gives $\std(F(a))=F(\pi)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+For $a\in\mathcal L(p,\pi)$ put $b_r=a_{c_r}$. The keys $(b_r,c_r)$ increase strictly in lexicographic order. Hence $b$ is nondecreasing and rises strictly when $c$ descends. Lemma~\ref{single} places $b_r$ in $I_p(c_r)$. The second parking outcome is $q$ by \eqref{eq:commute}. Lemmas~\ref{labels} and \ref{single} now put the same $b_r$ in $I_q(j_r)$. Their intersection is exactly the first constraint in \eqref{eq:chain}.
+
+Conversely take a sequence satisfying \eqref{eq:chain} and put $a_i=b_{\pi(i)}$. All entries belong to $[n]$. Whenever two adjacent values of $b$ coincide, the original indices must increase, since a descent would require a strict rise. Thus along each constant run the indices increase. The order $c_1,\ldots,c_n$ sorts the pairs $(a_i,i)$ exactly, proving $\std(a)=\pi$ before we use label transport.
+
+The first intervals in \eqref{eq:rows} now force the outcome $p$ by Lemma~\ref{single}. By \eqref{eq:transport}, the preference at the new time $j_r$ is $b_r\in I_q(j_r)$. Since the $j_r$ exhaust all times, Lemma~\ref{single} forces success with outcome $q=F(p)$. This gives \eqref{eq:commute}.
+
+The two readings are inverse because $\pi$ is a permutation. Every successful run fills $n$ distinct spaces and so has a permutation outcome. That outcome and the stable ranks are unique, giving both exhaustiveness and disjointness.
+\end{proof}
+\newpage
+\section{Testing and counting a layer}
+\begin{corollary}
+Set $g_1=L_1$ and $g_{r+1}=\max(L_{r+1},g_r+d_r)$. The layer is nonempty exactly when $g_r\le U_r$ for all $r$. In that case $g$ is the coordinatewise least feasible sequence.
+\end{corollary}
+\begin{proof}
+Every feasible prefix has $b_1\ge g_1$, and $b_r\ge g_r$ forces $b_{r+1}\ge g_{r+1}$ whenever the prefix extends to that rank. A violated upper bound thus rules out every solution. If none is violated, $g$ itself satisfies \eqref{eq:chain}.
+\end{proof}
+
+\paragraph{Generation.}
+Branch on $b_1\in[L_1,U_1]$ and then on all integers in
+$[\max(L_{r+1},b_r+d_r),U_{r+1}]$. At a leaf output $b\circ\pi$. The first distinct choice separates two leaves, and Theorem~\ref{thm} gives a unique path for every solution. To skip dead ends one may set $H_n=U_n$ and $H_r=\min(U_r,H_{r+1}-d_r)$ going backwards. Every solution satisfies $b_r\le H_r$ by reverse induction. If any $L_r>H_r$, reject. Otherwise replacing $U$ by $H$ permits every retained prefix to extend, since $b_r+d_r\le H_{r+1}$ and $L_{r+1}\le H_{r+1}$.
+
+\paragraph{Counting.}
+For $x\in[n]$, let $D_r(x)$ count length-$r$ prefixes satisfying the constraints so far and ending at $x$. Write $S_r(t)=\sum_{y=1}^tD_r(y)$, including $S_r(0)=0$. Then
+\begin{align}
+ D_1(x)&=\one_{\{L_1\le x\le U_1\}},\nonumber\\
+ D_{r+1}(x)&=\one_{\{L_{r+1}\le x\le U_{r+1}\}}\,S_r(x-d_r),\label{eq:dp}\\
+ |\mathcal L(p,\pi)|&=S_n(n).\nonumber
+\end{align}
+Indeed, removing $x$ leaves exactly the prefixes ending at $y\le x-d_r$, and each extends uniquely by $x$ when $x$ is in bounds. Summing over final values and then over all ordered pairs $(p,\pi)$ counts all solutions once.
+
+With arrays, successive rotations of prefixes and the backward scans in \eqref{eq:single} each take $O(n^2)$ time per pair. Once the bounds are ready, the greedy test takes linear time. Running prefix sums in \eqref{eq:dp} take $O(n^2)$ integer operations and $O(n)$ working integers. These are arithmetic costs. The number of bits per count may grow, and there are $(n!)^2$ pairs in the outer sum. Only $p$ and $\pi$ are transformed to build the constraints.
+
+\paragraph{Endpoints.}
+For $n=1$ the single interval is $[1,1]$ and there are no edges. At every positive length the all-ones word parks in increasing order, and $F$ fixes both the constant word and its outcome. Any permutation also satisfies \eqref{eq:commute}, since it and its transform park in their preferred spaces.
+\newpage
+\section{Examples and verification}
+Consider $121$ from \cite[Problem 6.2]{C} and $1211$ from \cite[p.~2]{S}. In both cases $p=q$ is the identity. Their constraints are quite different.
+\begin{center}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$a$ & $\pi$ & $\rho$ & $c$ & $(U_1,\ldots,U_n)$ & required rise\\
+\midrule
+$121$ & $132$ & $312$ & $132$ & $(1,3,1)$ & $b_2<b_3$\\
+$1211$ & $1423$ & $1423$ & $1342$ & $(1,3,4,2)$ & $b_3<b_4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every lower bound is $1$. In the first row, every interval is nonempty but the final rise is impossible. Directly $F(121)=211$ parks as $213$. In the second row, the last entry is forced to be $2$ and all others are $1$. Decoding $1112$ gives the unique word $1211$ despite $p\ne\pi$. For a different obstruction take $p=132,\ \pi=123$. Then $q=312$ and $\rho=123$, so the first rank alone requires $3\le b_1\le1$.
+
+Here is a layer with more than one word. For $p=12345$ and $\pi=14523$ one has $\rho=14253$, $c=14523$ and $j=13524$. The lower bounds are all $1$ and the upper bounds are $(1,3,5,2,3)$. The rise at rank $3$ forces $b_1=b_2=b_3=1$ and $b_4=2$. The two choices for $b_5$ give $12211$ and $12311$.
+
+\paragraph{Reproducibility.}
+The accompanying Lean 4 file \texttt{Formal/P53.lean} uses zero-based indices throughout. In the namespace \texttt{Parking53}, \texttt{classification} proves the two directions, unique recovery, generation, suffix count and greedy test. Theorems \texttt{forward\_count} and \texttt{total\_count} verify the forward count and its sum over layers. The proof uses the unpruned generator. The optional pruning argument above and the operation counts are separate from the Lean claims. Independent finite comparisons of the Python implementations with direct parking give $1,3,14,88,693$ words for $n=1,\ldots,5$, respectively.
+
+\paragraph{Contributions.}
+Bowen Zuo provided the ideas, decisions and methods. AI assisted with writing code, including the Lean formalization, and with drafting and checking the exposition. Xiaojuan Luo supervised the research direction. No grant funding was received.
+
+\begin{thebibliography}{9}\small
+\bibitem{C} K. Celano, J. Elder, K. P. Hadaway, P. E. Harris, J. L. Martin, A. Priestley and G. Udell.
+\emph{$\ell$-Interval parking functions: Foata invariance, statistic generating functions, and ciphers}.
+\href{https://arxiv.org/abs/2507.07243v2}{arXiv:2507.07243v2} (2026).
+\bibitem{J} jacobMschiller. \emph{A standardization proof of Foata compatibility}.
+\href{https://github.com/jacobMschiller/foataConjecture/blob/4e845887e73c9442fb03df38b4a0cd99fd7c991e/foata_parking_compatibility_proof.md}{Research note, revision 4e845887} (2026).
+\bibitem{S} E. Sombhatta. \emph{Foata and spot commutation for parking functions}.
+\href{https://arxiv.org/abs/2611.28049v1}{arXiv:2611.28049v1} (2026).
+\end{thebibliography}
+\end{document}
