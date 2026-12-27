@@ -1,0 +1,457 @@
+@[reducible] def Parking53.W : ℕ → Type :=
+fun n => Fin n → Fin n
+@[reducible] def Parking53.P : ℕ → Type :=
+fun n => Equiv.Perm (Fin n)
+@[reducible] def Parking53.Key : ℕ → Type :=
+fun n => Lex (Fin n × Fin n)
+def Parking53.rotateBlocks : {α : Type} → (α → Bool) → List α → List α → List α :=
+fun {α} cut buf x => List.brecOn (motive := fun x => List α → List α) x (Parking53.rotateBlocks._f cut) buf
+def Parking53.side : {α : Type} → [LinearOrder α] → List α → α → Bool :=
+fun {α} [LinearOrder α] w x => (Option.map (fun y => decide (y ≤ x)) w.getLast?).getD true
+def Parking53.step : {α : Type} → [LinearOrder α] → List α → α → List α :=
+fun {α} [LinearOrder α] w x => Parking53.rotateBlocks (fun y => decide (y ≤ x) == Parking53.side w x) [] w ++ [x]
+def Parking53.F : {α : Type} → [LinearOrder α] → List α → List α :=
+fun {α} [LinearOrder α] a => List.foldl Parking53.step [] a
+def Parking53.choices : {n : ℕ} → Finset (Fin n) → Fin n → Finset (Fin n) :=
+fun {n} O x => {h | x ≤ h ∧ h ∉ O}
+def Parking53.park : {n : ℕ} → Finset (Fin n) → List (Fin n) → Option (List (Fin n)) :=
+fun {n} O x => List.brecOn (motive := fun x => Finset (Fin n) → Option (List (Fin n))) x Parking53.park._f O
+def Parking53.Commutes : {n : ℕ} → Parking53.W n → Prop :=
+fun {n} a =>
+  ∃ s, Parking53.park ∅ (List.ofFn a) = some s ∧ Parking53.park ∅ (Parking53.F (List.ofFn a)) = some (Parking53.F s)
+def Parking53.rank : {n : ℕ} → Parking53.W n → Parking53.P n :=
+fun {n} a => Equiv.symm (Tuple.sort a)
+def Parking53.Original : {n : ℕ} → Parking53.P n → Parking53.P n → Parking53.W n → Prop :=
+fun {n} p π a =>
+  Parking53.park ∅ (List.ofFn a) = some (List.ofFn ⇑p) ∧
+    Parking53.rank a = π ∧ Parking53.park ∅ (Parking53.F (List.ofFn a)) = some (Parking53.F (List.ofFn ⇑p))
+def Parking53.lower : {n : ℕ} → Parking53.P n → Fin n → ℕ :=
+fun {n} s i => {h ∈ Finset.Iio (s i) | i < (Equiv.symm s) h}.sup fun h => ↑h + 1
+def Parking53.interval : {n : ℕ} → Parking53.P n → Fin n → Finset (Fin n) :=
+fun {n} s i => {x | Parking53.lower s i ≤ ↑x ∧ x ≤ s i}
+def Parking53.key : {n : ℕ} → Fin n → Fin n → Parking53.Key n :=
+fun {n} x i => toLex (x, i)
+def Parking53.chain : {n k : ℕ} → (Fin k → Fin n) → (Fin k → Fin n) → Prop :=
+fun {n k} c b => StrictMono fun i => Parking53.key (b i) (c i)
+def Parking53.pass : {n : ℕ} → Option (Parking53.Key n) → Parking53.Key n → Bool :=
+fun {n} prev z => Option.all (fun y => decide (y < z)) prev
+def Parking53.heads : {n : ℕ} → Fin n → Finset (Fin n) → Option (Parking53.Key n) → Finset (Fin n) :=
+fun {n} i A prev => {x ∈ A | Parking53.pass prev (Parking53.key x i) = true}
+def Parking53.prepend : {n k : ℕ} → Fin n → (Fin k → Fin n) → Fin (k + 1) → Fin n :=
+fun {n k} x b => Fin.cons x b
+def Parking53.gen : {n : ℕ} →
+  (k : ℕ) → (Fin k → Fin n) → (Fin k → Finset (Fin n)) → Option (Parking53.Key n) → Finset (Fin k → Fin n) :=
+fun {n} x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x =>
+    (Fin x → Fin n) → (Fin x → Finset (Fin n)) → Option (Parking53.Key n) → Finset (Fin x → Fin n)) x Parking53.gen._f
+    x_1 x_2 x_3
+def Parking53.ways : {n : ℕ} → (k : ℕ) → (Fin k → Fin n) → (Fin k → Finset (Fin n)) → Option (Parking53.Key n) → ℕ :=
+fun {n} x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x => (Fin x → Fin n) → (Fin x → Finset (Fin n)) → Option (Parking53.Key n) → ℕ) x
+    Parking53.ways._f x_1 x_2 x_3
+def Parking53.possible : {n : ℕ} →
+  (k : ℕ) → (Fin k → Fin n) → (Fin k → Finset (Fin n)) → Option (Parking53.Key n) → Bool :=
+fun {n} x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x => (Fin x → Fin n) → (Fin x → Finset (Fin n)) → Option (Parking53.Key n) → Bool) x
+    Parking53.possible._f x_1 x_2 x_3
+Parking53.rotate_perm {α : Type} (cut : α → Bool) (buf ys : List α) :
+  (Parking53.rotateBlocks cut buf ys).Perm (buf ++ ys)
+Parking53.F_snoc {α : Type} [LinearOrder α] (w : List α) (x : α) :
+  Parking53.F (w ++ [x]) = Parking53.step (Parking53.F w) x
+Parking53.F_perm {α : Type} [LinearOrder α] (w : List α) : (Parking53.F w).Perm w
+def Parking53.asWord : {n : ℕ} → (l : List (Fin n)) → l.length = n → Parking53.W n :=
+fun {n} l h i => l.get (Fin.cast ⋯ i)
+Parking53.ofFn_asWord {n : ℕ} (l : List (Fin n)) (h : l.length = n) : List.ofFn (Parking53.asWord l h) = l
+def Parking53.transformed : {n : ℕ} → Parking53.W n → Parking53.W n :=
+fun {n} a => Parking53.asWord (Parking53.F (List.ofFn a)) ⋯
+Parking53.ofFn_transformed {n : ℕ} (a : Parking53.W n) : List.ofFn (Parking53.transformed a) = Parking53.F (List.ofFn a)
+def Parking53.fp : {n : ℕ} → Parking53.P n → Parking53.P n :=
+fun {n} p => Parking53.rank (Parking53.transformed ⇑p)
+def Parking53.rows : {n : ℕ} → Parking53.P n → Parking53.P n → Fin n → Finset (Fin n) :=
+fun {n} p π r =>
+  Parking53.interval p ((Equiv.symm π) r) ∩ Parking53.interval (Parking53.fp p) ((Equiv.symm (Parking53.fp π)) r)
+def Parking53.Static : {n : ℕ} → Parking53.P n → Parking53.P n → Parking53.W n → Prop :=
+fun {n} p π b => (∀ (r : Fin n), b r ∈ Parking53.rows p π r) ∧ Parking53.chain (⇑(Equiv.symm π)) b
+def Parking53.decode : {n : ℕ} → Parking53.P n → Parking53.W n → Parking53.W n :=
+fun {n} π b => b ∘ ⇑π
+def Parking53.encode : {n : ℕ} → Parking53.P n → Parking53.W n → Parking53.W n :=
+fun {n} π a => a ∘ ⇑(Equiv.symm π)
+def Parking53.layer : {n : ℕ} → Parking53.P n → Parking53.P n → Finset (Parking53.W n) :=
+fun {n} p π => Finset.image (Parking53.decode π) (Parking53.gen n (⇑(Equiv.symm π)) (Parking53.rows p π) none)
+def Parking53.number : {n : ℕ} → Parking53.P n → Parking53.P n → ℕ :=
+fun {n} p π => Parking53.ways n (⇑(Equiv.symm π)) (Parking53.rows p π) none
+def Parking53.feasible : {n : ℕ} → Parking53.P n → Parking53.P n → Bool :=
+fun {n} p π => Parking53.possible n (⇑(Equiv.symm π)) (Parking53.rows p π) none
+def Parking53.Contract : ℕ → Prop :=
+fun n =>
+  (∀ (a : Parking53.W n), Parking53.Commutes a ↔ ∃! w, a ∈ Parking53.layer w.1 w.2) ∧
+    (∀ (p π : Parking53.P n) (a : Parking53.W n),
+        Parking53.Original p π a ↔ Parking53.Static p π (Parking53.encode π a)) ∧
+      (∀ (p π : Parking53.P n) (b : Parking53.W n),
+          Parking53.Static p π b ↔ Parking53.Original p π (Parking53.decode π b)) ∧
+        (∀ (p π : Parking53.P n) (a : Parking53.W n), a ∈ Parking53.layer p π ↔ Parking53.Original p π a) ∧
+          (∀ (p π : Parking53.P n) (a : Parking53.W n),
+              a ∈ Parking53.layer p π ↔ ∃! b, Parking53.Static p π b ∧ Parking53.decode π b = a) ∧
+            (∀ (p π : Parking53.P n), Parking53.number p π = (Parking53.layer p π).card) ∧
+              ∀ (p π : Parking53.P n), Parking53.feasible p π = true ↔ (Parking53.layer p π).Nonempty
+Parking53.rank_perm {n : ℕ} (p : Parking53.P n) : Parking53.rank ⇑p = p
+Parking53.transformed_bijective {n : ℕ} (p : Parking53.P n) : Function.Bijective (Parking53.transformed ⇑p)
+Parking53.fp_eq {n : ℕ} (p : Parking53.P n) : ⇑(Parking53.fp p) = Parking53.transformed ⇑p
+Parking53.fp_apply {n : ℕ} (p : Parking53.P n) (i : Fin n) : (Parking53.fp p) i = Parking53.transformed (⇑p) i
+Parking53.ofFn_fp {n : ℕ} (p : Parking53.P n) : List.ofFn ⇑(Parking53.fp p) = Parking53.F (List.ofFn ⇑p)
+Parking53.decode_encode {n : ℕ} (π : Parking53.P n) (a : Parking53.W n) : Parking53.decode π (Parking53.encode π a) = a
+Parking53.encode_decode {n : ℕ} (π : Parking53.P n) (b : Parking53.W n) : Parking53.encode π (Parking53.decode π b) = b
+Parking53.rank_iff_chain {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) :
+  Parking53.rank a = π ↔ Parking53.chain (⇑(Equiv.symm π)) (Parking53.encode π a)
+Parking53.rank_lt {n : ℕ} (a : Parking53.W n) (i j : Fin n) :
+  (Parking53.rank a) i < (Parking53.rank a) j ↔ a i < a j ∨ a i = a j ∧ i < j
+Parking53.rank_test {n : ℕ} (a : Parking53.W n) {i j : Fin n} (h : i < j) :
+  (Parking53.rank a) i ≤ (Parking53.rank a) j ↔ a i ≤ a j
+Parking53.rotate_map {α β : Type} (f : α → β) (c : α → Bool) (d : β → Bool) (buf xs : List α)
+  (h : ∀ i ∈ xs, d (f i) = c i) :
+  Parking53.rotateBlocks d (List.map f buf) (List.map f xs) = List.map f (Parking53.rotateBlocks c buf xs)
+Parking53.side_map {α β : Type} [LinearOrder α] [LinearOrder β] (f : α → β) (w : List α) (x : α)
+  (h : ∀ y ∈ w, f y ≤ f x ↔ y ≤ x) : Parking53.side (List.map f w) (f x) = Parking53.side w x
+Parking53.step_map {α β : Type} [LinearOrder α] [LinearOrder β] (f : α → β) (w : List α) (x : α)
+  (h : ∀ y ∈ w, f y ≤ f x ↔ y ≤ x) : Parking53.step (List.map f w) (f x) = List.map f (Parking53.step w x)
+Parking53.F_map {α β : Type} [LinearOrder α] [LinearOrder β] (f : α → β) (w : List α)
+  (h : List.Pairwise (fun y x => f y ≤ f x ↔ y ≤ x) w) : Parking53.F (List.map f w) = List.map f (Parking53.F w)
+Parking53.transported {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) (hr : Parking53.rank a = π) :
+  Parking53.F (List.ofFn a) = List.ofFn (Parking53.decode (Parking53.fp π) (Parking53.encode π a))
+def Parking53.firstFree : {n : ℕ} → Finset (Fin n) → Fin n → Fin n → Prop :=
+fun {n} O x y => y ∈ Parking53.choices O x ∧ ∀ z ∈ Parking53.choices O x, y ≤ z
+Parking53.park_cons_iff {n : ℕ} (O : Finset (Fin n)) (x y : Fin n) (xs ys : List (Fin n)) :
+  Parking53.park O (x :: xs) = some (y :: ys) ↔ Parking53.firstFree O x y ∧ Parking53.park (insert y O) xs = some ys
+Parking53.park_length {n : ℕ} (O : Finset (Fin n)) (a s : List (Fin n)) (h : Parking53.park O a = some s) :
+  s.length = a.length
+def Parking53.past : {n k : ℕ} → Finset (Fin n) → (Fin k → Fin n) → Fin k → Finset (Fin n) :=
+fun {n k} O s i => O ∪ Finset.image s (Finset.Iio i)
+Parking53.past_zero {n k : ℕ} (O : Finset (Fin n)) (s : Fin (k + 1) → Fin n) : Parking53.past O s 0 = O
+Parking53.past_succ {n k : ℕ} (O : Finset (Fin n)) (s : Fin (k + 1) → Fin n) (i : Fin k) :
+  Parking53.past O s i.succ = Parking53.past (insert (s 0) O) (fun j => s j.succ) i
+Parking53.park_iff {n k : ℕ} (O : Finset (Fin n)) (a s : Fin k → Fin n) :
+  Parking53.park O (List.ofFn a) = some (List.ofFn s) ↔
+    ∀ (i : Fin k), Parking53.firstFree (Parking53.past O s i) (a i) (s i)
+Parking53.outcome_injective {n : ℕ} (a s : Parking53.W n) (h : Parking53.park ∅ (List.ofFn a) = some (List.ofFn s)) :
+  Function.Injective s
+Parking53.past_perm {n : ℕ} (s : Parking53.P n) (i z : Fin n) : z ∈ Parking53.past ∅ (⇑s) i ↔ (Equiv.symm s) z < i
+Parking53.lower_iff {n : ℕ} (s : Parking53.P n) (i x : Fin n) :
+  Parking53.lower s i ≤ ↑x ↔ ∀ z < s i, i < (Equiv.symm s) z → z < x
+Parking53.firstFree_interval {n : ℕ} (s : Parking53.P n) (i x : Fin n) :
+  Parking53.firstFree (Parking53.past ∅ (⇑s) i) x (s i) ↔ x ∈ Parking53.interval s i
+Parking53.park_intervals {n : ℕ} (a : Parking53.W n) (p : Parking53.P n) :
+  Parking53.park ∅ (List.ofFn a) = some (List.ofFn ⇑p) ↔ ∀ (i : Fin n), a i ∈ Parking53.interval p i
+Parking53.original_iff_static {n : ℕ} (p π : Parking53.P n) (a : Parking53.W n) :
+  Parking53.Original p π a ↔ Parking53.Static p π (Parking53.encode π a)
+Parking53.static_iff_original {n : ℕ} (p π : Parking53.P n) (b : Parking53.W n) :
+  Parking53.Static p π b ↔ Parking53.Original p π (Parking53.decode π b)
+Parking53.original_unique {n : ℕ} {a : Parking53.W n} {p π p' π' : Parking53.P n} (h : Parking53.Original p π a)
+  (h' : Parking53.Original p' π' a) : p = p' ∧ π = π'
+Parking53.commutes_iff_original {n : ℕ} (a : Parking53.W n) : Parking53.Commutes a ↔ ∃ p π, Parking53.Original p π a
+Parking53.chain_adjacent {n k : ℕ} (c b : Fin (k + 1) → Fin n) :
+  Parking53.chain c b ↔ ∀ (i : Fin k), b i.castSucc < b i.succ ∨ b i.castSucc = b i.succ ∧ c i.castSucc < c i.succ
+Parking53.chain_weak_strict {n k : ℕ} (c : Fin (k + 1) → Fin n) (hc : Function.Injective c) (b : Fin (k + 1) → Fin n) :
+  Parking53.chain c b ↔ ∀ (i : Fin k), b i.castSucc ≤ b i.succ ∧ (c i.succ < c i.castSucc → b i.castSucc < b i.succ)
+Parking53.pass_mono {n : ℕ} {z z' : Parking53.Key n} {prev : Option (Parking53.Key n)}
+  (h : Parking53.pass prev z = true) (le : z ≤ z') : Parking53.pass prev z' = true
+def Parking53.fits : {n k : ℕ} →
+  (Fin k → Fin n) → (Fin k → Finset (Fin n)) → Option (Parking53.Key n) → (Fin k → Fin n) → Prop :=
+fun {n k} c A prev b =>
+  (∀ (r : Fin k), b r ∈ A r) ∧
+    Parking53.chain c b ∧ ∀ (r : Fin k), Parking53.pass prev (Parking53.key (b r) (c r)) = true
+Parking53.chain_cons {n k : ℕ} (c b : Fin (k + 1) → Fin n) :
+  Parking53.chain c b ↔
+    (∀ (j : Fin k), Parking53.key (b 0) (c 0) < Parking53.key (b j.succ) (c j.succ)) ∧
+      Parking53.chain (fun j => c j.succ) fun j => b j.succ
+Parking53.fits_cons {n k : ℕ} (c : Fin (k + 1) → Fin n) (A : Fin (k + 1) → Finset (Fin n))
+  (prev : Option (Parking53.Key n)) (b : Fin (k + 1) → Fin n) :
+  Parking53.fits c A prev b ↔
+    b 0 ∈ Parking53.heads (c 0) (A 0) prev ∧
+      Parking53.fits (fun j => c j.succ) (fun j => A j.succ) (some (Parking53.key (b 0) (c 0))) fun j => b j.succ
+Parking53.mem_image_prepend {n k : ℕ} (b : Fin (k + 1) → Fin n) (S : Finset (Fin k → Fin n)) (x : Fin n) :
+  b ∈ Finset.image (Parking53.prepend x) S ↔ x = b 0 ∧ (fun j => b j.succ) ∈ S
+Parking53.mem_gen {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) (prev : Option (Parking53.Key n))
+  (b : Fin k → Fin n) : b ∈ Parking53.gen k c A prev ↔ Parking53.fits c A prev b
+Parking53.prepend_injective {n k : ℕ} (x : Fin n) : Function.Injective (Parking53.prepend x)
+Parking53.card_join {n k : ℕ} (S : Finset (Fin n)) (T : Fin n → Finset (Fin k → Fin n)) :
+  (S.biUnion fun x => Finset.image (Parking53.prepend x) (T x)).card = ∑ x ∈ S, (T x).card
+Parking53.card_gen {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) (prev : Option (Parking53.Key n)) :
+  (Parking53.gen k c A prev).card = Parking53.ways k c A prev
+Parking53.gen_mono {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) {z z' : Parking53.Key n} (hle : z ≤ z') :
+  Parking53.gen k c A (some z') ⊆ Parking53.gen k c A (some z)
+Parking53.nonempty_gen_cons {n k : ℕ} (c : Fin (k + 1) → Fin n) (A : Fin (k + 1) → Finset (Fin n))
+  (prev : Option (Parking53.Key n)) :
+  (Parking53.gen (k + 1) c A prev).Nonempty ↔
+    ∃ x ∈ Parking53.heads (c 0) (A 0) prev,
+      (Parking53.gen k (fun j => c j.succ) (fun j => A j.succ) (some (Parking53.key x (c 0)))).Nonempty
+Parking53.key_mono {n : ℕ} (i : Fin n) {x y : Fin n} (h : x ≤ y) : Parking53.key x i ≤ Parking53.key y i
+Parking53.possible_iff {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) (prev : Option (Parking53.Key n)) :
+  Parking53.possible k c A prev = true ↔ (Parking53.gen k c A prev).Nonempty
+Parking53.gen_iff_static {n : ℕ} (p π : Parking53.P n) (b : Parking53.W n) :
+  b ∈ Parking53.gen n (⇑(Equiv.symm π)) (Parking53.rows p π) none ↔ Parking53.Static p π b
+Parking53.decode_injective {n : ℕ} (π : Parking53.P n) : Function.Injective (Parking53.decode π)
+Parking53.mem_layer {n : ℕ} (p π : Parking53.P n) (a : Parking53.W n) :
+  a ∈ Parking53.layer p π ↔ Parking53.Original p π a
+Parking53.unique_recovery {n : ℕ} (p π : Parking53.P n) (a : Parking53.W n) :
+  a ∈ Parking53.layer p π ↔ ∃! b, Parking53.Static p π b ∧ Parking53.decode π b = a
+Parking53.number_eq_card {n : ℕ} (p π : Parking53.P n) : Parking53.number p π = (Parking53.layer p π).card
+Parking53.feasible_iff {n : ℕ} (p π : Parking53.P n) : Parking53.feasible p π = true ↔ (Parking53.layer p π).Nonempty
+Parking53.unique_layer {n : ℕ} (a : Parking53.W n) : Parking53.Commutes a ↔ ∃! w, a ∈ Parking53.layer w.1 w.2
+Parking53.classification (n : ℕ) : Parking53.Contract n
+Parking53.side_cuts_last {α : Type} [LinearOrder α] (w : List α) (x y : α) (h : w.getLast? = some y) :
+  decide (y ≤ x) = Parking53.side w x
+Parking53.rotate_pairwise {α : Type} (R : α → α → Prop) (cut : α → Bool) (buf ys : List α)
+  (hb : ∀ z ∈ buf, cut z = false) (h : List.Pairwise R (buf ++ ys))
+  (hm : ∀ y ∈ buf ++ ys, ∀ z ∈ buf ++ ys, cut y = true → cut z = false → R y z) :
+  List.Pairwise R (Parking53.rotateBlocks cut buf ys)
+Parking53.F_ties {α β : Type} [LinearOrder α] [LinearOrder β] (v : α → β) (w : List α)
+  (ht : List.Pairwise (fun i j => v i ≤ v j ↔ i ≤ j) w) (hr : List.Pairwise (fun i j => v i = v j → i < j) w) :
+  List.Pairwise (fun i j => v i = v j → i < j) (Parking53.F w)
+Parking53.transformed_eq {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) (hr : Parking53.rank a = π) :
+  Parking53.transformed a = Parking53.decode (Parking53.fp π) (Parking53.encode π a)
+Parking53.equal_letters_ordered {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) (hr : Parking53.rank a = π)
+  {i j : Fin n} (hij : i < j) (he : Parking53.transformed a i = Parking53.transformed a j) :
+  (Parking53.fp π) i < (Parking53.fp π) j
+def Parking53.labels : {n : ℕ} → Parking53.P n → Parking53.P n :=
+fun {n} π => Equiv.trans (Parking53.fp π) (Equiv.symm π)
+Parking53.same_car {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) (hr : Parking53.rank a = π) (j : Fin n) :
+  Parking53.transformed a j = a ((Parking53.labels π) j)
+Parking53.same_letter_same_order {n : ℕ} (a : Parking53.W n) (π : Parking53.P n) (hr : Parking53.rank a = π)
+  {i j : Fin n} (hij : i < j) (he : Parking53.transformed a i = Parking53.transformed a j) :
+  (Parking53.labels π) i < (Parking53.labels π) j
+Parking53.rank_transformed {n : ℕ} (a : Parking53.W n) :
+  Parking53.rank (Parking53.transformed a) = Parking53.fp (Parking53.rank a)
+Parking53.no_row_no_solution {n : ℕ} (p π : Parking53.P n) (r : Fin n) (hr : Parking53.rows p π r = ∅) :
+  Parking53.layer p π = ∅
+Parking53.empty_iff_count_zero {n : ℕ} (p π : Parking53.P n) : Parking53.layer p π = ∅ ↔ Parking53.number p π = 0
+Parking53.fail_not_solution {n : ℕ} (a : Parking53.W n) (h : Parking53.park ∅ (List.ofFn a) = none) :
+  ¬Parking53.Commutes a
+Parking53.singleton_run (x : Fin 1) : Parking53.Commutes fun x_1 => x
+Parking53.singleton_number (p π : Parking53.P 1) : Parking53.number p π = 1
+Parking53.empty_word_number (p π : Parking53.P 0) : Parking53.number p π = 1
+def Parking53.advance : {n : ℕ} → Fin n → Fin n → Finset (Fin n) → (Fin n → ℕ) → Fin n → ℕ :=
+fun {n} i j A D x => if x ∈ A then ∑ y, if Parking53.key y i < Parking53.key x j then D y else 0 else 0
+Parking53.advance_prefix {n : ℕ} (i j : Fin n) (A : Finset (Fin n)) (D : Fin n → ℕ) (x : Fin n) :
+  Parking53.advance i j A D x = if x ∈ A then if i < j then ∑ y ≤ x, D y else ∑ y < x, D y else 0
+Parking53.advance_sum {n : ℕ} (i j : Fin n) (A : Finset (Fin n)) (D T : Fin n → ℕ) :
+  ∑ x, Parking53.advance i j A D x * T x = ∑ y, D y * ∑ x ∈ Parking53.heads j A (some (Parking53.key y i)), T x
+def Parking53.forward : {n : ℕ} → (k : ℕ) → (Fin k → Fin n) → (Fin k → Finset (Fin n)) → Fin n → (Fin n → ℕ) → ℕ :=
+fun {n} x x_1 x_2 x_3 x_4 =>
+  Nat.brecOn (motive := fun x => (Fin x → Fin n) → (Fin x → Finset (Fin n)) → Fin n → (Fin n → ℕ) → ℕ) x
+    Parking53.forward._f x_1 x_2 x_3 x_4
+Parking53.forward_eq {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) (i : Fin n) (D : Fin n → ℕ) :
+  Parking53.forward k c A i D = ∑ y, D y * Parking53.ways k c A (some (Parking53.key y i))
+def Parking53.dp : {n : ℕ} → (k : ℕ) → (Fin k → Fin n) → (Fin k → Finset (Fin n)) → ℕ :=
+fun {n} x x_1 x_2 =>
+  match x, x_1, x_2 with
+  | 0, x, x_3 => 1
+  | k.succ, c, A => Parking53.forward k (fun t => c t.succ) (fun t => A t.succ) (c 0) fun x => if x ∈ A 0 then 1 else 0
+Parking53.dp_eq {n k : ℕ} (c : Fin k → Fin n) (A : Fin k → Finset (Fin n)) :
+  Parking53.dp k c A = Parking53.ways k c A none
+Parking53.forward_count {n : ℕ} (p π : Parking53.P n) :
+  Parking53.dp n (⇑(Equiv.symm π)) (Parking53.rows p π) = (Parking53.layer p π).card
+Parking53.disjoint_layers {n : ℕ} {u v : Parking53.P n × Parking53.P n} (huv : u ≠ v) :
+  Disjoint (Parking53.layer u.1 u.2) (Parking53.layer v.1 v.2)
+def Parking53.allWords : (n : ℕ) → Finset (Parking53.W n) :=
+fun n => Finset.univ.biUnion fun w => Parking53.layer w.1 w.2
+Parking53.allWords_iff {n : ℕ} (a : Parking53.W n) : a ∈ Parking53.allWords n ↔ Parking53.Commutes a
+Parking53.total_count (n : ℕ) :
+  (Parking53.allWords n).card = ∑ w, Parking53.dp n (⇑(Equiv.symm w.2)) (Parking53.rows w.1 w.2)
+Parking53.rotate_every {α : Type} (cut : α → Bool) (w : List α) (h : ∀ y ∈ w, cut y = true) :
+  Parking53.rotateBlocks cut [] w = w
+Parking53.F_weakly_increasing {α : Type} [LinearOrder α] (w : List α) (h : List.Pairwise (fun x1 x2 => x1 ≤ x2) w) :
+  Parking53.F w = w
+Parking53.fp_id (n : ℕ) : Parking53.fp (Equiv.refl (Fin n)) = Equiv.refl (Fin n)
+Parking53.all_first (n : ℕ) : Parking53.Commutes fun x => 0
+Parking53.permutation_run {n : ℕ} (p : Parking53.P n) : Parking53.park ∅ (List.ofFn ⇑p) = some (List.ofFn ⇑p)
+Parking53.permutation_commutes {n : ℕ} (p : Parking53.P n) : Parking53.Commutes ⇑p
+def Parking53.w121 : Parking53.W 3 :=
+![0, 1, 0]
+def Parking53.w1211 : Parking53.W 4 :=
+![0, 1, 0, 0]
+Parking53.bad121 : ¬Parking53.Commutes Parking53.w121
+Parking53.good1211 : Parking53.Commutes Parking53.w1211
+Parking53.outside1211 : Parking53.rank Parking53.w1211 ≠ Equiv.refl (Fin 4)
+def Parking53.pi3 : Parking53.P 3 :=
+Equiv.swap 1 2
+def Parking53.rho3 : Parking53.P 3 :=
+Equiv.trans (Equiv.swap 0 2) (Equiv.swap 0 1)
+def Parking53.pi4 : Parking53.P 4 :=
+Equiv.trans (Equiv.swap 1 3) (Equiv.swap 1 2)
+Parking53.rank_121 : Parking53.rank Parking53.w121 = Parking53.pi3
+Parking53.rank_1211 : Parking53.rank Parking53.w1211 = Parking53.pi4
+Parking53.fp_pi3 : Parking53.fp Parking53.pi3 = Parking53.rho3
+Parking53.fp_pi4 : Parking53.fp Parking53.pi4 = Parking53.pi4
+Parking53.count_121 : Parking53.number (Equiv.refl (Fin 3)) Parking53.pi3 = 0
+Parking53.count_1211 : Parking53.number (Equiv.refl (Fin 4)) Parking53.pi4 = 1
+Parking53.empty_121 : Parking53.layer (Equiv.refl (Fin 3)) Parking53.pi3 = ∅
+Parking53.singleton_1211 : Parking53.layer (Equiv.refl (Fin 4)) Parking53.pi4 = {Parking53.w1211}
+Parking53.fp_rho3_symm : Parking53.fp (Equiv.symm Parking53.rho3) = Equiv.symm Parking53.rho3
+Parking53.wrong_tie_order :
+  (Equiv.symm Parking53.rho3) 2 < (Equiv.symm Parking53.rho3) 0 ∧
+    Parking53.rank Parking53.w121 ≠ Equiv.symm Parking53.rho3 ∧
+      Parking53.decode (Parking53.fp (Equiv.symm Parking53.rho3))
+            (Parking53.encode (Equiv.symm Parking53.rho3) Parking53.w121) =
+          Parking53.w121 ∧
+        Parking53.transformed Parking53.w121 ≠ Parking53.w121
+def Parking53.w221 : Parking53.W 3 :=
+![1, 1, 0]
+def Parking53.w131 : Parking53.W 3 :=
+![0, 2, 0]
+Parking53.wrong_first_orientation :
+  Parking53.Original (Equiv.symm Parking53.rho3) (Equiv.symm Parking53.rho3) Parking53.w221 ∧
+    Parking53.w221 0 ∉ Parking53.interval Parking53.rho3 0
+Parking53.wrong_second_orientation :
+  Parking53.Original Parking53.pi3 Parking53.pi3 Parking53.w131 ∧
+    Parking53.transformed Parking53.w131 1 ∉ Parking53.interval (Equiv.symm (Parking53.fp Parking53.pi3)) 1
+Parking53.wrong_weak_edges :
+  (∀ (r : Fin 3), 0 ∈ Parking53.rows (Equiv.refl (Fin 3)) Parking53.pi3 r) ∧
+    ¬Parking53.chain ⇑(Equiv.symm Parking53.pi3) fun x => 0
+'Parking53.W' does not depend on any axioms
+'Parking53.P' does not depend on any axioms
+'Parking53.Key' does not depend on any axioms
+'Parking53.rotateBlocks' does not depend on any axioms
+'Parking53.side' depends on axioms: [propext]
+'Parking53.step' depends on axioms: [propext]
+'Parking53.F' depends on axioms: [propext]
+'Parking53.choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.park' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.Commutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.Original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.key' depends on axioms: [Quot.sound]
+'Parking53.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.heads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.prepend' depends on axioms: [propext]
+'Parking53.gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.ways' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rotate_perm' depends on axioms: [propext]
+'Parking53.F_snoc' depends on axioms: [propext, Quot.sound]
+'Parking53.F_perm' depends on axioms: [propext, Quot.sound]
+'Parking53.asWord' does not depend on any axioms
+'Parking53.ofFn_asWord' depends on axioms: [propext, Quot.sound]
+'Parking53.transformed' depends on axioms: [propext, Quot.sound]
+'Parking53.ofFn_transformed' depends on axioms: [propext, Quot.sound]
+'Parking53.fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.Static' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.decode' depends on axioms: [Quot.sound]
+'Parking53.encode' depends on axioms: [Quot.sound]
+'Parking53.layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.Contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.transformed_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.ofFn_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.decode_encode' depends on axioms: [propext, Quot.sound]
+'Parking53.encode_decode' depends on axioms: [propext, Quot.sound]
+'Parking53.rank_iff_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rotate_map' depends on axioms: [propext]
+'Parking53.side_map' depends on axioms: [propext, Quot.sound]
+'Parking53.step_map' depends on axioms: [propext, Quot.sound]
+'Parking53.F_map' depends on axioms: [propext, Quot.sound]
+'Parking53.transported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.firstFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.park_cons_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.park_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.past' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.past_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.past_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.park_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.outcome_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.past_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.lower_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.firstFree_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.park_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.original_iff_static' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.static_iff_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.original_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.commutes_iff_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.chain_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.chain_weak_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.pass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.chain_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fits_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.mem_image_prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.mem_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.prepend_injective' depends on axioms: [propext, Quot.sound]
+'Parking53.card_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.card_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.gen_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.nonempty_gen_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.key_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.possible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.gen_iff_static' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.decode_injective' depends on axioms: [propext, Quot.sound]
+'Parking53.mem_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.unique_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.number_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.unique_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.side_cuts_last' depends on axioms: [propext]
+'Parking53.rotate_pairwise' depends on axioms: [propext, Quot.sound]
+'Parking53.F_ties' depends on axioms: [propext, Quot.sound]
+'Parking53.transformed_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.equal_letters_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.same_car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.same_letter_same_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_transformed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.no_row_no_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.empty_iff_count_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fail_not_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.singleton_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.singleton_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.empty_word_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.advance_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.advance_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.forward_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.dp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.dp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.forward_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.disjoint_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.allWords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.allWords_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.total_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rotate_every' depends on axioms: [propext]
+'Parking53.F_weakly_increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.all_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.permutation_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.permutation_commutes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.w121' depends on axioms: [propext]
+'Parking53.w1211' depends on axioms: [propext]
+'Parking53.bad121' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.good1211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.outside1211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.pi3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rho3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.pi4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_121' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.rank_1211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_pi3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_pi4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.count_121' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.count_1211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.empty_121' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.singleton_1211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.fp_rho3_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.wrong_tie_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.w221' depends on axioms: [propext]
+'Parking53.w131' depends on axioms: [propext]
+'Parking53.wrong_first_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.wrong_second_orientation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.wrong_weak_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
