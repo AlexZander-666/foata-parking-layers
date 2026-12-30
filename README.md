@@ -1,62 +1,35 @@
 # Parking functions that commute with Foata's transformation
 
-Bowen Zuo and Xiaojuan Luo · East China University of Science and Technology  
-Corresponding author Xiaojuan Luo (luoxj@ecust.edu.cn)
+Bowen Zuo and Xiaojuan Luo · East China University of Science and Technology
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Proof guide](SCOPE.md) · [Lean theorem](Formal/P53.lean)
+Version 1.1.0 · [Paper](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/paper.pdf) · [LaTeX](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/paper.tex) · [Proof guide](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/SCOPE.md) · [Reproduction instructions](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/README.md)
 
-For any ordered pair of permutations, prescribe the spaces taken by the cars and the stable ranks of their preferences. Theorem 1 of the paper gives all commuting parking functions in this layer as bounded, weakly increasing sequences with specified strict rises. The solver transforms just the two permutations.
+The words 1112 and 1211 park in the same order. They have the same sorted preferences, yet different cars prefer space 2. Stable ranks retain that information. Together with the parking outcome, they let us describe all words for which parking commutes with Foata's second fundamental transformation.
 
-## Version 1.1.0
+This revision gives a test on the original cars and a way to generate just the pairs of outcomes and ranks that can occur on the first run. At each leaf the second run can rule out every word or leave several choices. Counting a single greedy witness would miss that distinction. The bound on the number of leaves gives no overall running-time guarantee.
 
-Sections 4 and 5 distinguish sorted preferences from original words and give a way to visit only attainable pairs. At a fixed first outcome, try the cars one by one in rank order. The following commands test a prefix and return a witness in arrival order, or null if the prefix is impossible.
+## Proofs and verification
 
-~~~sh
-python3 -IB prefixes.py 1,2 2
-python3 -IB prefixes.py 1,2,3,4,5 1,2,4,5,3
-~~~
+[Lean source](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/Formal/P53.lean) · [Target types](https://github.com/AlexZander-666/foata-parking-layers/blob/167e87d16501eb9fc3b5b1adb9be279e1d7262d0/Formal/Targets.lean) · [Verification record](https://github.com/AlexZander-666/foata-parking-layers/blob/bc23fdef2422166aa8a9f205328124e1b10cb0a6/evidence/run.json) · [Build log](https://github.com/AlexZander-666/foata-parking-layers/blob/bc23fdef2422166aa8a9f205328124e1b10cb0a6/evidence/build.log) · [Kernel replay](https://github.com/AlexZander-666/foata-parking-layers/blob/bc23fdef2422166aa8a9f205328124e1b10cb0a6/evidence/kernel.log) · [Axiom audit](https://github.com/AlexZander-666/foata-parking-layers/blob/bc23fdef2422166aa8a9f205328124e1b10cb0a6/evidence/audit.log) · [Target checks](https://github.com/AlexZander-666/foata-parking-layers/blob/bc23fdef2422166aa8a9f205328124e1b10cb0a6/evidence/targets.log)
 
-The witness certifies the first run. A layer can still be empty after the second run, or contain several solutions. Apply the full layer algorithm at each leaf. The paper bounds the number of leaves and makes no claim of a global speedup.
+1. For every positive length and every ordered pair of permutations, the bounded stable-rank chain is equivalent in both directions to successful parking with those spaces and ranks and the Foata commutation identity. It gives unique reconstruction, a partition, generation, suffix count and greedy feasibility. `Parking53.classification` · `Checked.Full` · `foata-classification`
 
-## One layer
+2. For every positive length and ordered permutation pair, the forward recurrence on the intersected rows counts exactly the words in that layer. `Parking53.forward_count` · `Checked.Count` · `foata-forward_count`
 
-Use Python 3.11 or later and a shell at the root of the distribution. No third-party Python packages are used.
+3. For every positive length, summing the forward counts over ordered permutation pairs counts the commuting parking functions without multiplicity. `Parking53.total_count` · `Checked.Total` · `foata-total_count`
 
-~~~sh
-python3 -IB solver.py 1,2,3 1,3,2 --generate
-python3 -IB solver.py 1,2,3,4 1,4,2,3 --generate
-python3 -IB solver.py 1,3,2 1,2,3
-python3 -IB solver.py 1,2,3,4,5 1,4,5,2,3 --generate
-~~~
+4. For every positive length, given the actual outcome and stable ranks, the second-run interval test on the original cars is equivalent to commutation. The union of the sorted sets is the identity layer in sorted coordinates, exactly the nondecreasing sequences with entry r at most r. Distinct diagonal pairs share the identity sequence and decode it differently. `Parking53.coordinate_description` · `Checked.Coordinates` · `foata-coordinate_description`
 
-Both arguments must permute 1 through n, with n positive. The first permutation gives spaces by car, the second ranks by car. The first JSON line gives the transformed permutations q and rho, rows [lower, upper, required rise from the previous row], the least word or null, and the exact count. The counts here are 0, 1, 0 and 2. Generation prints one JSON list per word, in lexicographic order of rank values. The fourth command returns 12211 and 12311. Omit --generate for counting alone. Input length is subject to operating system limits. Large counts are unquoted decimal integers. Use a reader with arbitrary precision and sufficient digit capacity. The solver formats them in chunks without changing Python's digit limit.
+5. For each first outcome and each list of cars, greedy acceptance is equivalent to being an initial segment of an attainable inverse stable ranking. It gives a completion with minimal preferences along the prefix. Each attainable pair has a unique greedy leaf. `Parking53.attainable_paths` · `Checked.Paths` · `foata-attainable_paths`
 
-## Reproduce the checks
+6. For every positive length n, the number of attainable pairs is at most the number of parking functions, (n+1)^(n-1), which is less than (n!)^2 for n at least two. The sum of layer counts over just the attainable pairs counts all commuting parking functions. `Parking53.attainable_counts` · `Checked.Reachable` · `foata-attainable_counts`
 
-~~~sh
-sha256sum -c SOURCE.sha256
-python3 -IB revision_test.py
-python3 -IB check.py 5
-python3 -IB compare.py
-python3 -IB boundary.py
-~~~
+The first three statements carry over from version 1.0.0. The last three cover Sections 4 and 5. The circular count uses Pollak's argument as presented by Foata and Riordan. See the paper for the prior work of Celano and coauthors, jacobMschiller and Sombhatta.
 
-The revision tests cover strict ties, overlap, prefixes and the five-to-one example. The first enumeration checks all words and all permutation pairs through n = 5, including empty layers. The second compares sets, multiplicities, order, counts and least words with the iterative implementation. Expect 15,017 pairs and totals 1, 3, 14, 88, 693. The last test uses the identity layer at n = 7153. Its 4301-digit count checks the actual command line, assuming an environment with sufficiently long arguments. Leave assertions enabled.
+The proofs use Lean 4.33.1. The Python comparisons supply no proof assumptions. The operation counts and optional backward pruning are explained in the paper.
 
-## Lean 4
+Repository edition `github:AlexZander-666/foata-parking-layers:v1.1.0`
 
-Use Lean 4.33.1 with leanchecker, Lake, Git and the nine Git checkouts in [the lock file](Formal/lake-manifest.json). The toolchain root has bin/lean. The package directory contains mathlib and its sibling dependencies, with the compiled objects needed by the imports in their standard .lake/build/lib/lean locations. Use previously trusted builds matching the pinned commits. Set LEAN_PREFIX and PACKAGES to these two absolute paths.
+GitHub Release edition `github-release:AlexZander-666/foata-parking-layers:v1.1.0`
 
-~~~sh
-python3 -IB verify.py fresh --packages "$PACKAGES" --toolchain "$LEAN_PREFIX"
-~~~
-
-Choose a different, unused output subdirectory for each run. The verifier checks the version, lock, dependency commits and tracked changes. It rebuilds the three project modules with one thread and warnings as errors and replays each with leanchecker. It does not build Lean or its third-party dependencies. The command records local paths in the new subdirectory. Do not distribute those raw paths. The archived reference output uses Lean 4.33.1 on Linux aarch64. Byte comparisons can also detect differences in pretty-printing.
-
-The two expected files are reference transcripts. The verifier checks printed types or definitions and axiom reports for 228 declarations (163 theorems) against the complete transcript, checks the new target module separately and runs negative controls. The six main claims in [Targets.lean](Formal/Targets.lean) have separately prescribed target types. See the guide for scope. No external computational certificate is needed.
-
-## Paper and rights
-
-Run pdflatex -no-shell-escape -halt-on-error paper.tex twice in a fresh copy. The article uses standard LaTeX, AMS fonts, microtype, xcolor, geometry, fancyhdr, booktabs and hyperref. Code is licensed under [Apache 2.0](LICENSE). The article remains copyright of the authors. The code license does not license the article or third-party dependencies.
-
-Bowen Zuo provided the ideas, decisions and methods. AI assisted with writing code, including the Lean formalization, and with drafting and checking the exposition. Xiaojuan Luo supervised the research direction.
+Code is distributed under Apache 2.0. The authors retain copyright in the article. Bowen Zuo provided the ideas, decisions and methods. AI assisted with coding, Lean proofs and exposition. Xiaojuan Luo supervised the research direction.
