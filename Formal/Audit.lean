@@ -148,6 +148,86 @@ import P53
 #check Parking53.wrong_first_orientation
 #check Parking53.wrong_second_orientation
 #check Parking53.wrong_weak_edges
+#print Parking53.SortedPF
+#check Parking53.sorted_of_success
+#check Parking53.static_sorted
+#check Parking53.sorted_run
+#check Parking53.sorted_rank
+#check Parking53.sorted_fixed
+#check Parking53.sorted_original
+#check Parking53.sorted_commutes
+#check Parking53.sorted_iff_success
+#check Parking53.static_id_iff_sorted
+#check Parking53.static_union_iff_id
+#check Parking53.sorted_union
+#check Parking53.second_run_iff
+#check Parking53.original_word_test
+#check Parking53.static_permutation
+#check Parking53.permutation_overlap
+#print Parking53.sorted1112
+#check Parking53.encode_1211_eq_sorted1112
+#check Parking53.static_1112_pi4
+#check Parking53.overlap_1112
+#print Parking53.PF
+#check Parking53.mem_PF
+#print Parking53.circleRun
+#check Parking53.circle_vacant
+#check Parking53.circle_unique
+#check Parking53.circle_shift
+#check Parking53.circle_before_last
+#check Parking53.circle_straight
+#check Parking53.line_to_circle
+#check Parking53.circle_to_line
+#print Parking53.circleWord
+#check Parking53.circleWord_vacancy
+#check Parking53.circleWord_inj
+#check Parking53.circleWord_surj
+#check Parking53.card_PF_mul
+#check Parking53.card_PF
+#check Parking53.factorial_square_lower
+#check Parking53.power_gap
+#check Parking53.all_pairs_exceed
+#print Parking53.attainablePairs
+#check Parking53.attainable_bound
+#print Parking53.firstRows
+#check Parking53.first_choices
+#print Parking53.pi12534
+#print Parking53.rho15234
+#check Parking53.ranks_five
+#print Parking53.fiveChoices
+#check Parking53.before_five
+#check Parking53.after_five
+#print Parking53.follows
+#check Parking53.follows_sorted
+#check Parking53.follows_rank
+#print Parking53.prefixNext
+#check Parking53.prefixNext_key
+#check Parking53.prefixNext_iff
+#print Parking53.prefixChoice
+#check Parking53.prefixChoice_iff
+#print Parking53.prefixScan
+#print Parking53.prefixGreedy
+#print Parking53.prefixPrev
+#check Parking53.prefixPrev_insert
+#check Parking53.prefixPrev_fresh
+#check Parking53.prefixScan_fixed
+#check Parking53.prefixScan_head
+#check Parking53.prefixScan_sound
+#check Parking53.prefixScan_complete
+#check Parking53.prefixGreedy_sound
+#check Parking53.prefixGreedy_complete
+#check Parking53.prefixGreedy_iff
+#check Parking53.prefixLeaf_path
+#check Parking53.prefixLeaf_rank
+#check Parking53.prefixLeaf_iff
+#print Parking53.prefixLeaf
+#check Parking53.prefixLeaf_unique
+#check Parking53.prefix_reject_two
+#check Parking53.reachable_sum
+#check Parking53.size_comparison
+#check Parking53.coordinate_description
+#check Parking53.attainable_paths
+#check Parking53.attainable_counts
 
 #print axioms Parking53.W
 #print axioms Parking53.P
@@ -297,3 +377,83 @@ import P53
 #print axioms Parking53.wrong_first_orientation
 #print axioms Parking53.wrong_second_orientation
 #print axioms Parking53.wrong_weak_edges
+#print axioms Parking53.SortedPF
+#print axioms Parking53.sorted_of_success
+#print axioms Parking53.static_sorted
+#print axioms Parking53.sorted_run
+#print axioms Parking53.sorted_rank
+#print axioms Parking53.sorted_fixed
+#print axioms Parking53.sorted_original
+#print axioms Parking53.sorted_commutes
+#print axioms Parking53.sorted_iff_success
+#print axioms Parking53.static_id_iff_sorted
+#print axioms Parking53.static_union_iff_id
+#print axioms Parking53.sorted_union
+#print axioms Parking53.second_run_iff
+#print axioms Parking53.original_word_test
+#print axioms Parking53.static_permutation
+#print axioms Parking53.permutation_overlap
+#print axioms Parking53.sorted1112
+#print axioms Parking53.encode_1211_eq_sorted1112
+#print axioms Parking53.static_1112_pi4
+#print axioms Parking53.overlap_1112
+#print axioms Parking53.PF
+#print axioms Parking53.mem_PF
+#print axioms Parking53.circleRun
+#print axioms Parking53.circle_vacant
+#print axioms Parking53.circle_unique
+#print axioms Parking53.circle_shift
+#print axioms Parking53.circle_before_last
+#print axioms Parking53.circle_straight
+#print axioms Parking53.line_to_circle
+#print axioms Parking53.circle_to_line
+#print axioms Parking53.circleWord
+#print axioms Parking53.circleWord_vacancy
+#print axioms Parking53.circleWord_inj
+#print axioms Parking53.circleWord_surj
+#print axioms Parking53.card_PF_mul
+#print axioms Parking53.card_PF
+#print axioms Parking53.factorial_square_lower
+#print axioms Parking53.power_gap
+#print axioms Parking53.all_pairs_exceed
+#print axioms Parking53.attainablePairs
+#print axioms Parking53.attainable_bound
+#print axioms Parking53.firstRows
+#print axioms Parking53.first_choices
+#print axioms Parking53.pi12534
+#print axioms Parking53.rho15234
+#print axioms Parking53.ranks_five
+#print axioms Parking53.fiveChoices
+#print axioms Parking53.before_five
+#print axioms Parking53.after_five
+#print axioms Parking53.follows
+#print axioms Parking53.follows_sorted
+#print axioms Parking53.follows_rank
+#print axioms Parking53.prefixNext
+#print axioms Parking53.prefixNext_key
+#print axioms Parking53.prefixNext_iff
+#print axioms Parking53.prefixChoice
+#print axioms Parking53.prefixChoice_iff
+#print axioms Parking53.prefixScan
+#print axioms Parking53.prefixGreedy
+#print axioms Parking53.prefixPrev
+#print axioms Parking53.prefixPrev_insert
+#print axioms Parking53.prefixPrev_fresh
+#print axioms Parking53.prefixScan_fixed
+#print axioms Parking53.prefixScan_head
+#print axioms Parking53.prefixScan_sound
+#print axioms Parking53.prefixScan_complete
+#print axioms Parking53.prefixGreedy_sound
+#print axioms Parking53.prefixGreedy_complete
+#print axioms Parking53.prefixGreedy_iff
+#print axioms Parking53.prefixLeaf_path
+#print axioms Parking53.prefixLeaf_rank
+#print axioms Parking53.prefixLeaf_iff
+#print axioms Parking53.prefixLeaf
+#print axioms Parking53.prefixLeaf_unique
+#print axioms Parking53.prefix_reject_two
+#print axioms Parking53.reachable_sum
+#print axioms Parking53.size_comparison
+#print axioms Parking53.coordinate_description
+#print axioms Parking53.attainable_paths
+#print axioms Parking53.attainable_counts

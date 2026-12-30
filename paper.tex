@@ -5,7 +5,7 @@
 \usepackage[colorlinks=true,allcolors=ink,pdftitle={Parking functions that commute with Foata's transformation},pdfauthor={Bowen Zuo and Xiaojuan Luo}]{hyperref}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Parking functions and Foata's transformation}
-\fancyhead[R]{\small B. Zuo and X. Luo}\fancyfoot[C]{\thepage}
+\fancyhead[R]{\small B. Zuo and X. Luo}\fancyfoot[L]{\small Version 1.1.0}\fancyfoot[C]{\thepage}
 \newcommand{\spot}{\operatorname{spot}}\newcommand{\std}{\operatorname{std}}
 \newcommand{\one}{\mathbf 1}
 \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
@@ -22,23 +22,29 @@ East China University of Science and Technology\\[3pt]
 \quad \href{mailto:luoxj@ecust.edu.cn}{luoxj@ecust.edu.cn} (corresponding author)}
 \end{center}
 \begin{abstract}
-Which parking functions give the same result whether one parks first or applies Foata's second fundamental transformation first? We classify them by two permutations, the parking outcome and the stable ranks of the preferences. For each prescribed pair, the solutions correspond bijectively to integer sequences in explicit intervals, with a strict rise at each descent of the inverse rank permutation. This gives a greedy emptiness test, generation without repetition, and a count using quadratically many arithmetic operations per pair. The construction also handles repeated preferences and pairs that cannot occur.
+Fix the spaces taken by the cars and the relative order of their preferences, breaking ties by arrival time. Which choices of the preferences make parking commute with Foata's second fundamental transformation? We give interval constraints on the sorted preferences. For a prescribed pair of permutations we can test existence and generate the words without repetition. Counting the words takes $O(n^2)$ arithmetic operations per pair. We still transform both permutations. We give a greedy test that generates only pairs attainable in the first run. Their number is at most the number of parking functions.
 \end{abstract}
 \section{The question}
-Let $n\ge1$ and $[n]=\{1,\ldots,n\}$. Car $i$ arrives in order $i=1,\ldots,n$ and takes the first free space at or to the right of $a_i\in[n]$. A word $a$ is a parking function when every car succeeds. Then $\spot(a)_i$ is the space taken by car $i$. The permutation $\std(a)$ gives the ranks of $(a_i,i)$ in increasing lexicographic order, starting at $1$.
+Fix an integer $n\ge1$ and put $[n]=\{1,\ldots,n\}$. There are $n$ spaces in a row, numbered from $1$ to $n$, initially empty. For each word $a=(a_1,\ldots,a_n)\in[n]^n$, cars $1,\ldots,n$ arrive in this order. Car $i$ takes the least unoccupied space $s\ge a_i$. If no such space exists, parking fails. The set $\mathrm{PF}_n$ consists of the words for which every car parks. For $a\in\mathrm{PF}_n$ the outcome $p=\spot(a)$ is the permutation with $p(i)$ equal to the space taken by car $i$.
 
-Write $F$ for Foata's second fundamental transformation, with the convention of \cite[Definition 2.5]{S}. It fixes one-letter words. To append $x$ to a nonempty word, first transform the prefix. If its last letter is at most $x$, cut after each letter at most $x$. Otherwise cut after each letter greater than $x$. Move the last letter of each block to its front and append $x$. In particular $F$ rearranges letters.
+For any word $a\in[n]^n$, let $\pi=\std(a)$ be the permutation given by
+\[
+\pi(i)=1+\#\{j\in[n]:(a_j,j)<(a_i,i)\},
+\]
+where pairs are compared lexicographically. If $b$ lists the preferences in nondecreasing order, then $a_i=b_{\pi(i)}$. For instance, $1112$ and $1211$ both park in order $1234$ and have the same sorted word $1112$. Their ranks are $1234$ and $1423$, respectively. A sorted word alone loses the identity of the car making each choice.
+
+Write $F$ for Foata's second fundamental transformation on nonempty words of positive integers, with the convention of \cite[Definition 2.5]{S}. It fixes one-letter words. To compute $F(wx)$ for a nonempty prefix $w$ and a final letter $x$, start with $F(w)$. If its last letter is at most $x$, cut after each letter at most $x$. Otherwise cut after each letter greater than $x$. Move the last letter of each block to its front and append $x$. In particular $F$ rearranges letters.
 
 Celano et al.\ \cite[Problem 6.2]{C} ask how $F$ affects parking outcomes. Their Conjecture 6.3 concerns the identity
 \begin{equation}\label{eq:commute}
   F(\spot(a))=\spot(F(a))
 \end{equation}
-for unit interval parking functions, where no car travels more than one space. See also the proof for that case in \cite{J}. Sombhatta \cite[Lemmas 5.3--5.4 and Theorem 6.1]{S} proves \eqref{eq:commute} whenever $\spot(a)=\std(a)$, equivalently when each prime block is nondecreasing. His example $1211$ lies outside this class. He asks for a full characterization \cite[p.~2]{S}.
+for unit interval parking functions, where no car travels more than one space. See also the proof for that case in \cite{J}. Sombhatta \cite[Lemmas 5.3--5.4 and Theorem 6.1]{S} proves \eqref{eq:commute} whenever $\spot(a)=\std(a)$. His example $1211$ lies outside this class. He notes that a full characterization remains open \cite[p.~2]{S}.
 
-We impose both parking requirements on the \emph{same} preference at each rank. This gives a test for an entire class before a preference word is chosen. We require success of both parking runs throughout.
+We study all $a\in\mathrm{PF}_n$ such that $F(a)\in\mathrm{PF}_n$ and \eqref{eq:commute} holds. The two runs constrain the preference of each original car, even when its position changes. Our aim is to describe every choice for fixed $p,\pi$. We still compute $F(p)$ and $F(\pi)$.
 \newpage
 \section{A classification by two permutations}
-Fix arbitrary $p,\pi\in S_n$, written as functions on $[n]$. The intended meanings are $p=\spot(a)$ and $\pi=\std(a)$. Neither compatibility nor existence is assumed. Form
+Let $S_n$ denote the set of permutations of $[n]$. Fix arbitrary $p,\pi\in S_n$. The intended meanings are $p=\spot(a)$ and $\pi=\std(a)$. Neither compatibility nor existence is assumed. Form
 \[
  q=F(p),\qquad \rho=F(\pi),\qquad c_r=\pi^{-1}(r),\qquad j_r=\rho^{-1}(r).
 \]
@@ -57,12 +63,12 @@ Define the intersected bounds and the required increments by
 \end{align}
 An interval with $L_r>U_r$ is empty. Call the set of solutions of \eqref{eq:commute} with outcome $p$ and ranks $\pi$ the layer $\mathcal L(p,\pi)$.
 \begin{theorem}\label{thm}
-For all $n\ge1$ and all $p,\pi\in S_n$, the map $b\mapsto a$, $a_i=b_{\pi(i)}$, is a bijection from the integer sequences satisfying
+For all $n\ge1$ and all $p,\pi\in S_n$, the map $b\mapsto a$, $a_i=b_{\pi(i)}$, is a bijection from the set $M(p,\pi)$ of integer sequences satisfying
 \begin{equation}\label{eq:chain}
  L_r\le b_r\le U_r\quad(1\le r\le n),\qquad
  b_{r+1}\ge b_r+d_r\quad(1\le r<n)
 \end{equation}
-onto $\mathcal L(p,\pi)$. Its inverse is $b_r=a_{c_r}$. These layers partition the full solution set after empty layers are discarded.
+onto $\mathcal L(p,\pi)$. Its inverse is $b_r=a_{c_r}$. The nonempty sets $\mathcal L(p,\pi)$ partition the solutions. The sets $M(p,\pi)$ can overlap.
 \end{theorem}
 The two ingredients below are known. We include proofs to fix the directions of the permutations. In the notation of \cite[Section 4.1, (6)--(7)]{C}, for $n\ge2$ take $\sigma=s^{-1}$, position $i=s(k)$ and displacement limit $n-1$. The left end of the longest suffix of $\sigma_1\cdots\sigma_i$ with entries at most $\sigma_i$ is exactly $\ell_s(k)$. Celano et al.\ trace this specialization to Konheim and Weiss. For $n=1$ the interval is immediate.
 \begin{lemma}\label{single}
@@ -123,6 +129,60 @@ With arrays, successive rotations of prefixes and the backward scans in \eqref{e
 \paragraph{Endpoints.}
 For $n=1$ the single interval is $[1,1]$ and there are no edges. At every positive length the all-ones word parks in increasing order, and $F$ fixes both the constant word and its outcome. Any permutation also satisfies \eqref{eq:commute}, since it and its transform park in their preferred spaces.
 \newpage
+\section{Sorted preferences and the original word}
+
+\paragraph{A test on the original word.}
+For any $a\in\mathrm{PF}_n$, compute $p=\spot(a)$ and $\pi=\std(a)$. Put $q=F(p)$ and $\rho=F(\pi)$. Then $F(a)$ parks with outcome $F(p)$ if and only if
+\[
+ a_i\in I_q\bigl(\rho^{-1}(\pi(i))\bigr)\qquad (1\le i\le n).
+\]
+Indeed, Lemma~\ref{labels} sends the preference of car $i$ to position $\rho^{-1}(\pi(i))$, and Lemma~\ref{single} tests parking there. This avoids computing $F(a)$ directly, but it still requires two Foata transformations.
+
+\paragraph{Forgetting the permutations.}
+Write $e$ for the identity permutation. Then
+\[
+ \bigcup_{p,\pi\in S_n} M(p,\pi)= M(e,e)
+ =\{b\in[n]^n:b_1\le\cdots\le b_n,\ b_r\le r\text{ for all }r\in[n]\}.
+\]
+For $b\in M(p,\pi)$, Theorem~\ref{thm} gives a successful word whose sorted preferences are $b$. The $r$ cars occupying spaces $1,\ldots,r$ all preferred spaces at most $r$, so $b_r\le r$. Conversely, for any such nondecreasing $b$, car $r$ parks at $r$ by induction. The transformation fixes every nondecreasing word, since all cuts give single letters. Thus $F(b)=b$, $F(e)=e$ and $b$ itself satisfies \eqref{eq:commute} with outcome and ranks $e$. This proves both equalities. In the opening example $1112$ belongs to both $M(1234,1234)$ and $M(1234,1423)$, giving two different words after decoding.
+
+\paragraph{Five choices reduced to one.}
+Fix $p=12345$ and $\pi=12534$. In rank order the cars are $c=12453$. The original parking intervals require $b_r\le c_r$, and stability requires a strict rise at rank $4$. Thus $b_1=1$ and $b_4<b_5\le3$. If $b_4=1$, the first four entries are $1$. If $b_4=2$, the change to $2$ can occur in positions $2,3,4$. The possibilities are
+\[
+ 11112,\quad11113,\quad11123,\quad11223,\quad12223.
+\]
+Now $F(1253)=5123$ and $F(12534)=15234$. The highest rank has moved from position $3$ to position $2$. Since $q=p$, we need $b_5\le2$. Only $11112$ remains. It meets every transformed bound and decodes to $11211$.
+
+\paragraph{Avoiding impossible pairs.}
+Trying all $(n!)^2$ pairs costs more in candidate count than visiting all $(n+1)^{n-1}$ parking functions for $n\ge2$. Indeed, multiplying $k(n+1-k)\ge n$ for $1\le k\le n$ gives $(n!)^2\ge n^n$, and Bernoulli's inequality gives $n^n/(n+1)^{n-1}\ge 2n/(n+1)>1$. 
+To see the parking count, use Pollak's circular argument as presented by Foata and Riordan \cite[Section 2, p.~13]{FR}. Place $n$ cars on a circle of $n+1$ spaces, each car moving clockwise to the first available space. Rotating all preferences together rotates the unique empty space. Each orbit of the $(n+1)^n$ words therefore has $n+1$ members and exactly one leaves space $n+1$ empty. In that member no car ever reaches $n+1$, so these representatives correspond exactly to successful parking on the line. The next section shows how to avoid pairs that cannot occur on the line.
+
+\newpage
+\section{Generating the attainable pairs}
+Fix any $p\in S_n$. Call a pair $(p,\pi)$ attainable if some parking function has this outcome and these stable ranks. For this step only, impose no condition on the second run. Build $c=\pi^{-1}$ one car at a time. Each chosen car is assigned the least preference consistent with its parking interval and with the order chosen so far.
+
+Suppose we propose an unused car $i$. For the first car put $x=\ell_p(i)$. If the previous car was $h$ with assigned preference $y$, put
+\[
+ x=\max\{\ell_p(i),\ y+\mathbf 1_{\{h>i\}}\}.
+\]
+Keep this extension, with preference $x$ for car $i$, exactly when
+\[
+ x\le p(i)\qquad\text{and}\qquad (x,i)<(p(j),j)
+ \quad\text{for every still unused car }j.
+\]
+The car labels matter. For $p=12$, starting with car $2$ gives $x=1$. Car $1$ can only prefer space $1$, so it would have to come first in rank order.
+
+\paragraph{Why every retained prefix extends.}
+For a fixed prefix, induction on its length shows that each assigned preference is at most the corresponding preference in any realization. The first lower bound is necessary. Each further choice must respect its own lower bound and rise strictly after a decrease in the car label. In any realization every remaining key must exceed the last chosen key and is at most $(p(j),j)$ for car $j$. This proves necessity.
+
+Conversely, assign preference $p(j)$ to every remaining car $j$ and append those cars in increasing order of their keys. The test puts all these keys after the prefix. The full sequence of keys is strictly increasing, and every preference belongs to its required interval. Lemma~\ref{single} gives outcome $p$ in the original arrival order. This proves sufficiency, including the case of an empty remainder.
+
+Each attainable pair occurs along a unique path. Across all outcomes there are at most $|\mathrm{PF}_n|$ such leaves, since each pair has a witness and a word determines its pair. At a leaf apply Theorem~\ref{thm} to the \emph{whole} layer. A greedy witness supplies only one choice of preferences. For instance, the last example of Section~6 has two solutions in one layer. Every pair omitted by the test has an empty layer, so the total number of commuting words is exactly
+\[
+ \sum_{(p,\pi)\ \mathrm{attainable}} S_n^{p,\pi}(n),
+\]
+where the superscript specifies the pair used in \eqref{eq:dp}. This bound on the number of leaves gives no overall running-time advantage by itself.
+\newpage
 \section{Examples and verification}
 Consider $121$ from \cite[Problem 6.2]{C} and $1211$ from \cite[p.~2]{S}. In both cases $p=q$ is the identity. Their constraints are quite different.
 \begin{center}
@@ -139,11 +199,11 @@ Every lower bound is $1$. In the first row, every interval is nonempty but the f
 
 Here is a layer with more than one word. For $p=12345$ and $\pi=14523$ one has $\rho=14253$, $c=14523$ and $j=13524$. The lower bounds are all $1$ and the upper bounds are $(1,3,5,2,3)$. The rise at rank $3$ forces $b_1=b_2=b_3=1$ and $b_4=2$. The two choices for $b_5$ give $12211$ and $12311$.
 
-\paragraph{Reproducibility.}
-The accompanying Lean 4 file \texttt{Formal/P53.lean} uses zero-based indices throughout. In the namespace \texttt{Parking53}, \texttt{classification} proves the two directions, unique recovery, generation, suffix count and greedy test. Theorems \texttt{forward\_count} and \texttt{total\_count} verify the forward count and its sum over layers. The proof uses the unpruned generator. The optional pruning argument above and the operation counts are separate from the Lean claims. Independent finite comparisons of the Python implementations with direct parking give $1,3,14,88,693$ words for $n=1,\ldots,5$, respectively.
+\small\paragraph{Reproducibility.}
+The accompanying Lean 4 file \texttt{Formal/P53.lean} uses zero-based indices throughout. In the namespace \texttt{Parking53}, \texttt{classification} proves the two directions, unique recovery, generation, suffix count and greedy test. Theorems \texttt{forward\_count} and \texttt{total\_count} verify the forward count and its sum over layers. The proof uses the unpruned generator. Theorems \texttt{coordinate\_description}, \texttt{attainable\_paths} and \texttt{attainable\_counts} verify the original-word test, the sorted union, the prefix criterion and the counting statements of Sections 4 and 5. Backward pruning and operation costs are separate paper arguments. Independent finite comparisons of the Python implementations with direct parking give $1,3,14,88,693$ words for $n=1,\ldots,5$, respectively.
 
 \paragraph{Contributions.}
-Bowen Zuo provided the ideas, decisions and methods. AI assisted with writing code, including the Lean formalization, and with drafting and checking the exposition. Xiaojuan Luo supervised the research direction. No grant funding was received.
+Bowen Zuo provided the ideas, decisions and methods. AI assisted with the code, Lean proofs and exposition. Xiaojuan Luo supervised the research direction. No grant funding was received.
 
 \begin{thebibliography}{9}\small
 \bibitem{C} K. Celano, J. Elder, K. P. Hadaway, P. E. Harris, J. L. Martin, A. Priestley and G. Udell.
@@ -153,5 +213,7 @@ Bowen Zuo provided the ideas, decisions and methods. AI assisted with writing co
 \href{https://github.com/jacobMschiller/foataConjecture/blob/4e845887e73c9442fb03df38b4a0cd99fd7c991e/foata_parking_compatibility_proof.md}{Research note, revision 4e845887} (2026).
 \bibitem{S} E. Sombhatta. \emph{Foata and spot commutation for parking functions}.
 \href{https://arxiv.org/abs/2611.28049v1}{arXiv:2611.28049v1} (2026).
+\bibitem{FR} D. Foata and J. Riordan. Mappings of acyclic and parking functions.
+\href{https://irma.math.unistra.fr/~foata/paper/pub20.pdf}{\emph{Aequationes Mathematicae} \textbf{10} (1974), 10--22}.
 \end{thebibliography}
 \end{document}

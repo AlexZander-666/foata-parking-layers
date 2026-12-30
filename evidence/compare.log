@@ -1,6 +1,0 @@
-n 1 pairs 1 nonempty 1 total 1
-n 2 pairs 4 nonempty 2 total 3
-n 3 pairs 36 nonempty 6 total 14
-n 4 pairs 576 nonempty 25 total 88
-n 5 pairs 14400 nonempty 134 total 693
-PASS: exact sets, order, multiplicity, count, least, all rows, six invalid inputs

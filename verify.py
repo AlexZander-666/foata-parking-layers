@@ -64,6 +64,7 @@ def main():
     require(dest.is_relative_to(BASE) and not dest.is_relative_to(src),'out of scope')
     dest.mkdir(exist_ok=False,parents=True)
     pkg=args.packages.resolve(strict=True); tc=args.toolchain.resolve(strict=True)
+    require(sorted(x.name for x in src.rglob('*.lean') if '.lake' not in x.parts)==['Audit.lean','P53.lean','Targets.lean'],'unexpected module')
     items=['Targets.lean','P53.lean','Audit.lean','lean-toolchain','lakefile.toml','lake-manifest.json']
     initial={x:sha(src/x) for x in items}
     for x in items:
@@ -75,7 +76,11 @@ def main():
     cmdlog=dest/'commands.jsonl'
     env={**os.environ,'PATH':str(tc/'bin')+':'+os.environ['PATH'],'TMPDIR':str(dest),
         'GIT_OPTIONAL_LOCKS':'0','LEAN_NUM_THREADS':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'}
-    env.pop('LEAN_SRC_PATH',None);env.pop('LEAN_SYSROOT',None)
+    for key in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_SYSROOT','LAKE_CACHE_DIR','LAKE_ARTIFACT_CACHE'):
+        env.pop(key, None)
+    (dest/'cache').mkdir()
+    env['LAKE_CACHE_DIR']=str(dest/'cache')
+    env['LAKE_ARTIFACT_CACHE']='false'
     def run(tag,*cmd):
         start=time.monotonic(); at=ts()
         print('RUN',at,tag,list(map(str,cmd)),flush=True)
@@ -122,7 +127,7 @@ def main():
     ax=check_audit(raw,targets)
     controls(raw,targets)
     contract=run('targets','lean','-j1','-DwarningAsError=true','-o','Targets.olean','Targets.lean')
-    parse(contract,['Checked.Full','Checked.Count','Checked.Total','Parking53.classification','Parking53.forward_count','Parking53.total_count'])
+    parse(contract,['Checked.Full', 'Checked.Count', 'Checked.Total', 'Checked.Coordinates', 'Checked.Paths', 'Checked.Reachable', 'Parking53.classification', 'Parking53.forward_count', 'Parking53.total_count', 'Parking53.coordinate_description', 'Parking53.attainable_paths', 'Parking53.attainable_counts'])
     require(contract.encode()==(BASE/'expected.targets').read_bytes(),'contract audit drift')
     print('AXIOMS',ax,'total',len(entries),'theorems',sum(t=='theorem' for t,_ in entries),flush=True)
     for mod in ['P53','Audit','Targets']:

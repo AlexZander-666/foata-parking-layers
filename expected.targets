@@ -15,9 +15,43 @@ def Checked.Count : Prop :=
 ∀ {n : ℕ} (p π : P n), dp n (⇑(Equiv.symm π)) (rows p π) = (layer p π).card
 def Checked.Total : Prop :=
 ∀ (n : ℕ), (allWords n).card = ∑ w, dp n (⇑(Equiv.symm w.2)) (rows w.1 w.2)
+def Checked.Coordinates : Prop :=
+∀ (n : ℕ),
+  (∀ (a : W n) (p π : P n),
+      park ∅ (List.ofFn a) = some (List.ofFn ⇑p) →
+        rank a = π → (Commutes a ↔ ∀ (i : Fin n), a i ∈ interval (fp p) ((Equiv.symm (fp π)) (π i)))) ∧
+    (∀ (b : W n),
+        ((∃ p π, Static p π b) ↔ Static (Equiv.refl (Fin n)) (Equiv.refl (Fin n)) b) ∧
+          (Static (Equiv.refl (Fin n)) (Equiv.refl (Fin n)) b ↔ Monotone b ∧ ∀ (r : Fin n), b r ≤ r) ∧
+            ((∃ p π, Static p π b) → Commutes b)) ∧
+      ∀ (p q : P n), p ≠ q → Static p p id ∧ Static q q id ∧ decode p id ≠ decode q id
+def Checked.Paths : Prop :=
+∀ (n : ℕ),
+  (∀ (p : P n) (cs : List (Fin n)),
+      (∃ w, prefixGreedy p cs = some w) ↔
+        ∃ a, park ∅ (List.ofFn a) = some (List.ofFn ⇑p) ∧ cs <+: List.ofFn ⇑(Equiv.symm (rank a))) ∧
+    (∀ (p : P n) (cs : List (Fin n)) (w : W n),
+        prefixGreedy p cs = some w →
+          park ∅ (List.ofFn w) = some (List.ofFn ⇑p) ∧ cs <+: List.ofFn ⇑(Equiv.symm (rank w)) ∧ ∀ j ∉ cs, w j = p j) ∧
+      (∀ (p : P n) (cs : List (Fin n)) (a : W n),
+          park ∅ (List.ofFn a) = some (List.ofFn ⇑p) →
+            cs <+: List.ofFn ⇑(Equiv.symm (rank a)) → ∃ w, prefixGreedy p cs = some w ∧ ∀ j ∈ cs, w j ≤ a j) ∧
+        ∀ (p π : P n), (∃! leaf, prefixLeaf p π leaf) ↔ ∃ a, park ∅ (List.ofFn a) = some (List.ofFn ⇑p) ∧ rank a = π
+def Checked.Reachable : Prop :=
+∀ (n : ℕ),
+  (attainablePairs n).card ≤ (PF n).card ∧
+    (PF n).card = (n + 1) ^ (n - 1) ∧
+      (2 ≤ n → (PF n).card < n.factorial ^ 2) ∧
+        (allWords n).card = ∑ z ∈ attainablePairs n, dp n (⇑(Equiv.symm z.2)) (rows z.1 z.2)
 'Checked.Full' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Checked.Count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Checked.Total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Checked.Coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Checked.Paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Checked.Reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Parking53.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Parking53.forward_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Parking53.total_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.coordinate_description' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.attainable_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Parking53.attainable_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
