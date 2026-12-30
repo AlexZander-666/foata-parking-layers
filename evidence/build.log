@@ -1,0 +1,60 @@
+START 2026-12-30T08:40:12.391875+00:00 aarch64 Linux 3.12.3
+files {"Audit.lean": "8405b9a1826d804a26286faf732ef9b3c3f2b8c32598f409cdf7bff31e2fe43e", "P53.lean": "d0debaa40e6846e64a1475e61da2cfd0455129fc2baa229e5dae10d116fc114f", "Targets.lean": "ba37d89f737bb8d4e9a9ece12618d5684767b23114fb782d65170a04994bdbda", "lake-manifest.json": "4b6313a386f8b4262f70426f6d4ec52413940a4d7306eada5b5c05b824d925d5", "lakefile.toml": "5aa3b8539ad3016d1242d6d116bae7c6bd6d4aa774145165ab417183008ccd3e", "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"}
+RUN 2026-12-30T08:40:12.392102+00:00 lean-version ['lean', '--version']
+RUN 2026-12-30T08:40:12.432622+00:00 lake-version ['lake', '--version']
+Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+RUN 2026-12-30T08:40:12.467510+00:00 rev-plausible ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/plausible', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.469195+00:00 clean-plausible ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/plausible', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.471079+00:00 rev-LeanSearchClient ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/LeanSearchClient', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.472302+00:00 clean-LeanSearchClient ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/LeanSearchClient', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.473713+00:00 rev-importGraph ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/importGraph', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.474806+00:00 clean-importGraph ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/importGraph', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.476122+00:00 rev-proofwidgets ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/proofwidgets', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.477124+00:00 clean-proofwidgets ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/proofwidgets', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.478967+00:00 rev-aesop ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/aesop', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.482894+00:00 clean-aesop ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/aesop', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.485568+00:00 rev-Qq ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/Qq', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.487574+00:00 clean-Qq ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/Qq', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.490324+00:00 rev-batteries ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/batteries', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.492649+00:00 clean-batteries ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/batteries', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+No compiled cache for Cli (must be unused by this closure)
+RUN 2026-12-30T08:40:12.494993+00:00 rev-Cli ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/Cli', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.497487+00:00 clean-Cli ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/Cli', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+RUN 2026-12-30T08:40:12.499416+00:00 rev-mathlib ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/mathlib', 'rev-parse', 'HEAD']
+RUN 2026-12-30T08:40:12.501466+00:00 clean-mathlib ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '$PACKAGES/mathlib', 'status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all']
+Parser controls PASS (multiline, wrong axiom, truncation, omission, duplicate)
+RUN 2026-12-30T08:40:12.509411+00:00 build ['lean', '-j1', '-DwarningAsError=true', '-o', 'P53.olean', 'P53.lean']
+RUN 2026-12-30T08:40:18.869868+00:00 audit ['lean', '-j1', '-DwarningAsError=true', '-o', 'Audit.olean', 'Audit.lean']
+Rejected three changed types, omission, duplicate, truncation and wrong axiom
+RUN 2026-12-30T08:40:20.064932+00:00 targets ['lean', '-j1', '-DwarningAsError=true', '-o', 'Targets.olean', 'Targets.lean']
+AXIOMS ['Classical.choice', 'Quot.sound', 'propext'] total 228 theorems 163
+RUN 2026-12-30T08:40:20.989730+00:00 replay-P53 ['leanchecker', '--verbose', 'P53']
+RUN 2026-12-30T08:40:23.457545+00:00 replay-Audit ['leanchecker', '--verbose', 'Audit']
+RUN 2026-12-30T08:40:25.538776+00:00 replay-Targets ['leanchecker', '--verbose', 'Targets']
+PASS 2026-12-30T08:40:27.842032+00:00
+{"utc": "2026-12-30T08:40:12.392102+00:00", "command": ["lean", "--version"], "exit": 0, "seconds": 0.04, "log": "lean-version.log"}
+{"utc": "2026-12-30T08:40:12.432622+00:00", "command": ["lake", "--version"], "exit": 0, "seconds": 0.035, "log": "lake-version.log"}
+{"utc": "2026-12-30T08:40:12.467510+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/plausible", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.002, "log": "rev-plausible.log"}
+{"utc": "2026-12-30T08:40:12.469195+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/plausible", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.002, "log": "clean-plausible.log"}
+{"utc": "2026-12-30T08:40:12.471079+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/LeanSearchClient", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.001, "log": "rev-LeanSearchClient.log"}
+{"utc": "2026-12-30T08:40:12.472302+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/LeanSearchClient", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.001, "log": "clean-LeanSearchClient.log"}
+{"utc": "2026-12-30T08:40:12.473713+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/importGraph", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.001, "log": "rev-importGraph.log"}
+{"utc": "2026-12-30T08:40:12.474806+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/importGraph", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.001, "log": "clean-importGraph.log"}
+{"utc": "2026-12-30T08:40:12.476122+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/proofwidgets", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.001, "log": "rev-proofwidgets.log"}
+{"utc": "2026-12-30T08:40:12.477124+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/proofwidgets", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.002, "log": "clean-proofwidgets.log"}
+{"utc": "2026-12-30T08:40:12.478967+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/aesop", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.004, "log": "rev-aesop.log"}
+{"utc": "2026-12-30T08:40:12.482894+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/aesop", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.003, "log": "clean-aesop.log"}
+{"utc": "2026-12-30T08:40:12.485568+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/Qq", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.002, "log": "rev-Qq.log"}
+{"utc": "2026-12-30T08:40:12.487574+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/Qq", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.003, "log": "clean-Qq.log"}
+{"utc": "2026-12-30T08:40:12.490324+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/batteries", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.002, "log": "rev-batteries.log"}
+{"utc": "2026-12-30T08:40:12.492649+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/batteries", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.002, "log": "clean-batteries.log"}
+{"utc": "2026-12-30T08:40:12.494993+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/Cli", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.002, "log": "rev-Cli.log"}
+{"utc": "2026-12-30T08:40:12.497487+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/Cli", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.002, "log": "clean-Cli.log"}
+{"utc": "2026-12-30T08:40:12.499416+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/mathlib", "rev-parse", "HEAD"], "exit": 0, "seconds": 0.002, "log": "rev-mathlib.log"}
+{"utc": "2026-12-30T08:40:12.501466+00:00", "command": ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", "$PACKAGES/mathlib", "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all"], "exit": 0, "seconds": 0.005, "log": "clean-mathlib.log"}
+{"utc": "2026-12-30T08:40:12.509411+00:00", "command": ["lean", "-j1", "-DwarningAsError=true", "-o", "P53.olean", "P53.lean"], "exit": 0, "seconds": 6.36, "log": "build.log"}
+{"utc": "2026-12-30T08:40:18.869868+00:00", "command": ["lean", "-j1", "-DwarningAsError=true", "-o", "Audit.olean", "Audit.lean"], "exit": 0, "seconds": 1.187, "log": "audit.log"}
+{"utc": "2026-12-30T08:40:20.064932+00:00", "command": ["lean", "-j1", "-DwarningAsError=true", "-o", "Targets.olean", "Targets.lean"], "exit": 0, "seconds": 0.925, "log": "targets.log"}
+{"utc": "2026-12-30T08:40:20.989730+00:00", "command": ["leanchecker", "--verbose", "P53"], "exit": 0, "seconds": 2.468, "log": "replay-P53.log"}
+{"utc": "2026-12-30T08:40:23.457545+00:00", "command": ["leanchecker", "--verbose", "Audit"], "exit": 0, "seconds": 2.081, "log": "replay-Audit.log"}
+{"utc": "2026-12-30T08:40:25.538776+00:00", "command": ["leanchecker", "--verbose", "Targets"], "exit": 0, "seconds": 2.303, "log": "replay-Targets.log"}

@@ -1,0 +1,25 @@
+{
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "checked": [
+    "P53",
+    "Audit",
+    "Targets"
+  ],
+  "declarations": 228,
+  "files": {
+    "Audit.lean": "8405b9a1826d804a26286faf732ef9b3c3f2b8c32598f409cdf7bff31e2fe43e",
+    "P53.lean": "d0debaa40e6846e64a1475e61da2cfd0455129fc2baa229e5dae10d116fc114f",
+    "Targets.lean": "ba37d89f737bb8d4e9a9ece12618d5684767b23114fb782d65170a04994bdbda",
+    "lake-manifest.json": "4b6313a386f8b4262f70426f6d4ec52413940a4d7306eada5b5c05b824d925d5",
+    "lakefile.toml": "5aa3b8539ad3016d1242d6d116bae7c6bd6d4aa774145165ab417183008ccd3e",
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+  },
+  "finish": "2026-12-30T08:40:27.842032+00:00",
+  "status": "PASS",
+  "theorems": 163,
+  "toolchain": "Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)"
+}
